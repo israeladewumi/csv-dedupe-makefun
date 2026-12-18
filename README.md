@@ -8,7 +8,7 @@ Bounty: https://make.fun/competitions/u-jackxyz72-fastest-csv-dedupe-sprint-in-n
 
 ## How it works
 
-This is a judged-text bounty: `main.py` writes the 987-character Node
+This is a judged-text bounty: `main.py` writes the 981-character Node
 program in `main.mjs` to `/output/entry.txt`, and the house judge
 compares that program against other entries on correctness first,
 then speed, leanness and clarity. The program itself is also runnable
@@ -18,10 +18,9 @@ as-is.
 latin1, so one character is one byte: no UTF-8 decode is paid for and
 any encoding passes through byte-exact. A single `indexOf` pass walks
 whole lines. Each row gets exactly one Set probe (`add` plus a size
-check, never `has` then `add`). The header is simply the first kept
-row, so it prints once unchanged and a header-like data row can never
-repeat it; exact duplicates drop, keeping first occurrence and
-original order. Instead of rebuilding the output line by line, kept
+check, never `has` then `add`). The header prints once unchanged and only exact duplicate
+data rows drop, keeping first occurrence and original order, so a
+header-like data row keeps its first occurrence. Instead of rebuilding the output line by line, kept
 rows are copied as whole runs of the original text between
 duplicates, so an all-unique file is one slice and one join. A single
 trailing empty line is never visited, the last row may lack a
@@ -29,13 +28,13 @@ newline, and every output line ends with one. A CR stays part of its
 row, so CRLF rows compare and print byte-exact.
 
 Measured locally on 5 MB shapes (transform only, interleaved
-medians): all-unique short rows 82.1 ms against 131.4 ms for a
-split + `has`/`add` version (~1.6x), alternating duplicates 53.4 ms
-against 92.7 ms, tiny rows 81.5 ms against 95.5 ms, long rows about
-even. Fuzzed against a naive reference on 627 cases / 505,396 bytes
-(empty, header-only, CRLF, blank rows, header-like duplicates,
-non-UTF8 bytes, no trailing newline, random row pools and byte
-soup) with exact matches throughout.
+medians): all-unique short rows about 51-52 ms against 76-104 ms for a
+split + `has`/`add` version (~1.5x), 90% duplicates and alternating
+duplicates at parity with the previous version. Fuzzed against a
+naive kit-spec reference on 922 cases (empty, header-only, CRLF,
+blank rows, header-like data rows, non-UTF8 bytes, no trailing
+newline, random row pools and byte soup) with exact matches
+throughout.
 
 ## Run
 

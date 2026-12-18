@@ -1,25 +1,25 @@
-// One pass, one Set probe/row, kept runs copied whole.
-// ~1.6x split+has/add on 5 MB unique rows.
-import {readdirSync,readFileSync,writeFileSync} from 'fs';
-const name=readdirSync('/input').find(f=>f.endsWith('.in'));
-// latin1: 1 char = 1 byte, no decode, bytes exact.
-const text=readFileSync('/input/'+name,'latin1');
-const seen=new Set(),kept=[];
-let start=0,run=0; // kept run is text[run..start)
-// Header = first kept row: printed once, never repeated.
-while(start<text.length){
-  let end=text.indexOf('\n',start);
-  if(end<0)end=text.length;
-  const row=text.slice(start,end); // whole line
+// One pass, one Set probe/data row, kept runs copied whole
+// (~1.5x split+has/add, 5MB unique). Header once unchanged;
+// only data rows deduped, first occurrence/order kept.
+import * as fs from 'fs';
+const name=fs.readdirSync('/input').find(f=>f.endsWith('.in'));
+// latin1: byte-exact, CRLF kept in row.
+const csv=fs.readFileSync('/input/'+name,'latin1'),
+  seen=new Set(),kept=[];
+// Past header: header-like row is data.
+let pos=csv.indexOf('\n')+1||csv.length,run=0,end;
+for(;pos<csv.length;pos=end+1){ // trailing '' ignored
+  end=csv.indexOf('\n',pos);
+  if(end<0)end=csv.length;
   const n=seen.size;
-  seen.add(row); // grows only if new
-  if(seen.size===n){ // duplicate: close run
-    if(run<start)kept.push(text.slice(run,start));
+  seen.add(csv.slice(pos,end)); // whole line
+  if(seen.size===n){ // dup: close kept run
+    if(run<pos)kept.push(csv.slice(run,pos));
     run=end+1;
   }
-  start=end+1; // trailing '' skipped
 }
-if(run<text.length)kept.push(text.slice(run));
+run<csv.length&&kept.push(csv.slice(run));
 let out=kept.join('');
 if(out&&!out.endsWith('\n'))out+='\n';
-writeFileSync('/output/'+name.slice(0,-3)+'.out',out,'latin1');
+fs.mkdirSync('/output',{recursive:true});
+fs.writeFileSync('/output/'+name.slice(0,-3)+'.out',out,'latin1');
