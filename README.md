@@ -8,7 +8,7 @@ Bounty: https://make.fun/competitions/u-jackxyz72-fastest-csv-dedupe-sprint-in-n
 
 ## How it works
 
-This is a judged-text bounty: `main.py` writes the 981-character Node
+This is a judged-text bounty: `main.py` writes the 920-character Node
 program in `main.mjs` to `/output/entry.txt`, and the house judge
 compares that program against other entries on correctness first,
 then speed, leanness and clarity. The program itself is also runnable
@@ -22,16 +22,16 @@ check, never `has` then `add`). The header prints once unchanged and only exact 
 data rows drop, keeping first occurrence and original order, so a
 header-like data row keeps its first occurrence. Instead of rebuilding the output line by line, kept
 rows are copied as whole runs of the original text between
-duplicates, so an all-unique file is one slice and one join. A single
+duplicates, so an all-unique file is one slice concatenated whole. A single
 trailing empty line is never visited, the last row may lack a
 newline, and every output line ends with one. A CR stays part of its
 row, so CRLF rows compare and print byte-exact.
 
 Measured locally on 5 MB shapes (transform only, interleaved
 medians): all-unique short rows about 51-52 ms against 76-104 ms for a
-split + `has`/`add` version (~1.5x), 90% duplicates and alternating
-duplicates at parity with the previous version. Fuzzed against a
-naive kit-spec reference on 922 cases (empty, header-only, CRLF,
+split + `has`/`add` version (~1.5x), alternating duplicates about 1.15x the previous
+array-join version, geomean faster across dev and held-out suites. Fuzzed against a
+naive kit-spec reference on 2,248 cases (empty, header-only, CRLF,
 blank rows, header-like data rows, non-UTF8 bytes, no trailing
 newline, random row pools and byte soup) with exact matches
 throughout.
